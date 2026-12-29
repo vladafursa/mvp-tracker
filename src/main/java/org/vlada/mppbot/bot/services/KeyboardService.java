@@ -7,19 +7,26 @@ import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.Keyboard
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class KeyboardService {
 
-    public ReplyKeyboard mainMenu(Long chatId) {
+    private final LocalisationService localisationService;
+
+    public KeyboardService(LocalisationService localisationService) {
+        this.localisationService = localisationService;
+    }
+
+    public ReplyKeyboard mainMenu(Locale locale) {
         List<KeyboardRow> keyboard = new ArrayList<>();
         // First row
         KeyboardRow row1 = new KeyboardRow();
-        row1.add("/make_entry");
+        row1.add(localisationService.getLocalisedMessage("menu.view_all", locale));
         keyboard.add(row1);
         // Second row
         KeyboardRow row2 = new KeyboardRow();
-        row2.add("/view_all");
+        row2.add(localisationService.getLocalisedMessage("menu.make_new_entry", locale));
         keyboard.add(row2);
 
         // Keyboard settings
