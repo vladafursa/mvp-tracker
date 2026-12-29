@@ -5,14 +5,17 @@ import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.vlada.mppbot.bot.events.MessageEvent;
+import org.vlada.mppbot.bot.services.KeyboardService;
 
 @Component
 public class MakeEntryCommand implements Command{
 
     private final ApplicationEventPublisher eventPublisher;
+    private final KeyboardService keyboardService;
 
-    public MakeEntryCommand(ApplicationEventPublisher eventPublisher) {
+    public MakeEntryCommand(ApplicationEventPublisher eventPublisher, KeyboardService keyboardService) {
         this.eventPublisher = eventPublisher;
+        this.keyboardService = keyboardService;
     }
 
     @Override
@@ -34,6 +37,7 @@ public class MakeEntryCommand implements Command{
                     .builder()
                     .chatId(chatId)
                     .text("Make an entry")
+                    .replyMarkup(keyboardService.mainMenu(chatId))
                     .build();
             eventPublisher.publishEvent(new MessageEvent(this, message));
         }
