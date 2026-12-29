@@ -8,6 +8,9 @@ import org.springframework.data.relational.core.mapping.Table;
 public class ChatState {
 
     @Id
+    @Column("id")
+    private Long id;
+
     @Column("chat_id")
     private Long chatId;
 
