@@ -6,5 +6,5 @@ import org.vlada.mppbot.bot.model.PainEntry;
 import java.util.List;
 
 public interface PainEntryRepository extends CrudRepository<PainEntry, Long> {
-    List<PainEntry> findAllByChatIdOrderByCreatedAtDesc(Long chatId);
+    List<PainEntry> findAllByChatIdOrderByCreatedAtAsc(Long chatId);
 }
