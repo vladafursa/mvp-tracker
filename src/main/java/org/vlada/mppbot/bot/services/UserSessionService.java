@@ -39,12 +39,4 @@ public class UserSessionService {
     public Locale getLocale(Long chatId) {
         return Locale.forLanguageTag(getOrCreateUserSession(chatId).getLocale());
     }
-
-    public void saveUserSession(){
-
-    }
-
-    public void deleteUsersession(){
-
-    }
 }
