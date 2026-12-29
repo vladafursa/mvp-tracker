@@ -1,4 +1,73 @@
 package org.vlada.mppbot.bot.utils;
 
+import org.springframework.stereotype.Component;
+import org.vlada.mppbot.bot.model.PainEntry;
+import org.vlada.mppbot.bot.services.LocalisationService;
+
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Locale;
+
+@Component
 public class EntriesFormatter {
+    private static final DateTimeFormatter hourFormatter = DateTimeFormatter.ofPattern("HH:mm");
+    private final LocalisationService localisationService;
+
+    public EntriesFormatter(LocalisationService localisationService) {
+        this.localisationService = localisationService;
+    }
+
+    public String formatEntry(PainEntry entry, Locale locale) {
+        StringBuilder sb = new StringBuilder();
+
+        sb.append(entry.getCreatedAt() != null ? entry.getCreatedAt().format(hourFormatter) : "—")
+                .append("\n");
+
+        sb.append("   ")
+                .append(localisationService.getLocalisedMessage("entry.what", locale))
+                .append(": ").append(orDash(entry.getWhat())).append("\n");
+
+        sb.append("   ")
+                .append(localisationService.getLocalisedMessage("entry.duration", locale))
+                .append(": ").append(orDash(entry.getDuration())).append("\n");
+
+        sb.append("   ")
+                .append(localisationService.getLocalisedMessage("entry.intensity", locale))
+                .append(": ")
+                .append(entry.getIntensity() != null ? entry.getIntensity() + "/10" : "—")
+                .append("\n");
+
+        sb.append("   ")
+                .append(localisationService.getLocalisedMessage("entry.time", locale))
+                .append(": ").append(orDash(entry.getApproxTime())).append("\n");
+
+        sb.append("   ")
+                .append(localisationService.getLocalisedMessage("entry.notes", locale))
+                .append(": ").append(orDash(entry.getNotes()));
+
+        return sb.toString();
+    }
+
+    public String formatAll(List<PainEntry> entries, Locale locale) {
+        if (entries.isEmpty()) {
+            return localisationService.getLocalisedMessage("entries.empty", locale);
+        }
+
+        StringBuilder sb = new StringBuilder();
+        sb.append(localisationService.getLocalisedMessage("entries.header", locale)
+                        .replace("{count}", String.valueOf(entries.size())))
+                .append("\n\n");
+
+        int i = 1;
+        for (PainEntry e : entries) {
+            sb.append(i++).append(". ")
+                    .append(formatEntry(e, locale))
+                    .append("\n\n");
+        }
+        return sb.toString();
+    }
+
+    private String orDash(String s) {
+        return (s == null || s.isBlank()) ? "—" : s;
+    }
 }
