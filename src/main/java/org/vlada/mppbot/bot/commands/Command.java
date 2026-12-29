@@ -2,10 +2,12 @@ package org.vlada.mppbot.bot.commands;
 
 import org.telegram.telegrambots.meta.api.objects.Update;
 
-public interface Command {
-    boolean canHandle(Update update);
+import java.util.Locale;
 
-    void handle(Update update);
+public interface Command {
+    boolean canHandle(Update update, Locale locale);
+
+    void handle(Update update, Locale locale);
 
     String getCommand();
 }
