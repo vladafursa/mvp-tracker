@@ -8,4 +8,8 @@ public final class General {
             return null;
         }
     }
+
+    public static boolean isBlank(String text) {
+        return text == null || text.isBlank();
+    }
 }

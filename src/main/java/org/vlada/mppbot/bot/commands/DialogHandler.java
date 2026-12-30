@@ -38,6 +38,10 @@ public class DialogHandler {
             messageSender.sendLocalised(chatId, "dialogue.finish_first", locale);
             return;
         }
+        if(General.isBlank(text)) {
+            messageSender.sendLocalised(chatId, "dialogue.empty_input", locale);
+            return;
+        }
 
         DialogState dialogState;
         try {
