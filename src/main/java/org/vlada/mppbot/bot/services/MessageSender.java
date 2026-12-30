@@ -3,8 +3,8 @@ package org.vlada.mppbot.bot.services;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
-import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboardMarkup;
 import org.vlada.mppbot.bot.events.MessageEvent;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboard;
 
 import java.util.Locale;
 
@@ -23,6 +23,10 @@ public class MessageSender {
         send(chatId, localisationService.getLocalisedMessage(key, locale));
     }
 
+    public void sendLocalised(Long chatId, String key, ReplyKeyboard markup, Locale locale) {
+        send(chatId, localisationService.getLocalisedMessage(key, locale), markup);
+    }
+
     public void send(Long chatId, String text) {
         SendMessage msg = SendMessage.builder()
                 .chatId(chatId)
@@ -31,7 +35,7 @@ public class MessageSender {
         eventPublisher.publishEvent(new MessageEvent(this, msg));
     }
 
-    public void send(Long chatId, String text, ReplyKeyboardMarkup markup) {
+    public void send(Long chatId, String text, ReplyKeyboard markup) {
         SendMessage msg = SendMessage.builder()
                 .chatId(chatId)
                 .text(text)
