@@ -1,10 +1,7 @@
 package org.vlada.mppbot.bot.commands;
 
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
-import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.Update;
-import org.vlada.mppbot.bot.events.MessageEvent;
 import org.vlada.mppbot.bot.services.KeyboardService;
 import org.vlada.mppbot.bot.services.LocalisationService;
 import org.vlada.mppbot.bot.services.MessageSender;
@@ -14,13 +11,11 @@ import java.util.Locale;
 @Component
 public class LanguageCommand implements Command {
 
-    private final ApplicationEventPublisher eventPublisher;
     private final LocalisationService localisationService;
     private final MessageSender messageSender;
     private final KeyboardService keyboardService;
 
-    public LanguageCommand(ApplicationEventPublisher eventPublisher, LocalisationService localisationService, MessageSender messageSender, KeyboardService keyboardService){
-        this.eventPublisher = eventPublisher;
+    public LanguageCommand(LocalisationService localisationService, MessageSender messageSender, KeyboardService keyboardService){
         this.localisationService = localisationService;
         this.messageSender = messageSender;
         this.keyboardService = keyboardService;
@@ -45,18 +40,7 @@ public class LanguageCommand implements Command {
         if (update.hasMessage() && update.getMessage().hasText()) {
 
             long chatId = update.getMessage().getChatId();
-            String localisedMessage = localisationService.getLocalisedMessage(
-                    "language.select",
-                    locale
-            );
-
-            SendMessage message = SendMessage // Create a message object
-                    .builder()
-                    .chatId(chatId)
-                    .text(localisedMessage)
-                    .replyMarkup(keyboardService.languageInline(locale))
-                    .build();
-            eventPublisher.publishEvent(new MessageEvent(this, message));
+            messageSender.sendLocalised(chatId, "language.select", keyboardService.languageInline(locale), locale);
         }
     }
 
