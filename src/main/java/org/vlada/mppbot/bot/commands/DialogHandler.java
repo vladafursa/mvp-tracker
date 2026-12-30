@@ -55,7 +55,7 @@ public class DialogHandler {
             case AWAITING_INTENSITY -> {
                 Integer intensity = General.parseInt(text);
                 if (intensity == null || intensity < 1 || intensity > 10) {
-                    sendLocalised(chatId, "dialogue.number_validation", locale);
+                    messageSender.sendLocalised(chatId, "dialogue.number_validation", locale);
                     return;
                 }
                 state.setDraftIntensity(intensity);
@@ -75,15 +75,15 @@ public class DialogHandler {
                 if (isYes(text, locale)) {
                     saveEntry(state);
                     chatSessionService.reset(state);
-                    sendLocalised(chatId, "dialogue.saved", locale);
+                    messageSender.sendLocalised(chatId, "dialogue.saved", locale);
                 } else {
                     chatSessionService.reset(state);
-                    sendLocalised(chatId, "dialogue.cancelled", locale);
+                    messageSender.sendLocalised(chatId, "dialogue.cancelled", locale);
                 }
             }
             default -> {
                 chatSessionService.reset(state);
-                sendLocalised(chatId, "dialogue.failure", locale);
+                messageSender.sendLocalised(chatId, "dialogue.failure", locale);
             }
         }
     }
@@ -91,7 +91,7 @@ public class DialogHandler {
     private void advance(ChatState state, DialogState next, String messageKey, Locale locale) {
         state.setState(next.name());
         chatSessionService.save(state);
-        sendLocalised(state.getChatId(), messageKey, locale);
+        messageSender.sendLocalised(state.getChatId(), messageKey, locale);
     }
 
     private void saveEntry(ChatState state) {
@@ -113,11 +113,7 @@ public class DialogHandler {
         draft.setApproxTime(state.getDraftApproxTime());
         draft.setNotes(state.getDraftNotes());
 
-        String summary = localisationService.getLocalisedMessage("dialogue.confirm_header", locale)
-                + "\n"
-                + entriesFormatter.formatEntry(draft, locale)
-                + "\n\n"
-                + localisationService.getLocalisedMessage("dialogue.confirm_save", locale);
+        String summary = entriesFormatter.formatConfirm(draft, locale);
 
         messageSender.send(chatId, summary, keyboardService.yesNoKeyboard(locale));
     }
@@ -128,9 +124,5 @@ public class DialogHandler {
 
     private boolean isNo(String text, Locale locale) {
         return text.equalsIgnoreCase(localisationService.getLocalisedMessage("system.no", locale));
-    }
-
-    private void sendLocalised(Long chatId, String key, Locale locale) {
-        messageSender.send(chatId, localisationService.getLocalisedMessage(key, locale));
     }
 }
