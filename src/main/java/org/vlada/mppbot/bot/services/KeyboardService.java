@@ -70,4 +70,13 @@ public class KeyboardService {
                 .build();
     }
 
+    public ReplyKeyboardMarkup notesKeyboard(Locale locale) {
+        KeyboardRow row = new KeyboardRow();
+        row.add(localisationService.getLocalisedMessage("system.no", locale));
+        ReplyKeyboardMarkup markup = new ReplyKeyboardMarkup(List.of(row));
+        markup.setResizeKeyboard(true);
+        markup.setOneTimeKeyboard(false);
+        return markup;
+    }
+
 }

@@ -1,6 +1,7 @@
 package org.vlada.mppbot.bot.commands;
 
 import org.springframework.stereotype.Service;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboard;
 import org.vlada.mppbot.bot.model.ChatState;
 import org.vlada.mppbot.bot.model.PainEntry;
 import org.telegram.telegrambots.meta.api.objects.Update;
@@ -72,7 +73,7 @@ public class DialogHandler {
             }
             case AWAITING_APPROX_TIME -> {
                 state.setDraftApproxTime(text);
-                advance(state, DialogState.AWAITING_NOTES, "dialogue.notes", locale);
+                advance(state, DialogState.AWAITING_NOTES, "dialogue.notes", keyboardService.notesKeyboard(locale), locale);
             }
             case AWAITING_NOTES -> {
                 state.setDraftNotes(matcher.isNo(text, locale) ? null : text);
@@ -101,6 +102,12 @@ public class DialogHandler {
         state.setState(next.name());
         chatSessionService.save(state);
         messageSender.sendLocalised(state.getChatId(), messageKey, locale);
+    }
+
+    private void advance(ChatState state, DialogState next, String messageKey, ReplyKeyboard markup, Locale locale) {
+        state.setState(next.name());
+        chatSessionService.save(state);
+        messageSender.sendLocalised(state.getChatId(), messageKey, markup, locale);
     }
 
     private void saveEntry(ChatState state) {
