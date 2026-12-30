@@ -29,6 +29,13 @@ public class CommandMatcher {
                 && text.equalsIgnoreCase(localisationService.getLocalisedMessage(key, locale));
     }
 
+    public boolean isMenuButton(String text, Locale locale) {
+        return matchesText(text, locale, "menu.view_all")
+                || matchesText(text, locale, "menu.make_new_entry")
+                || matchesText(text, locale, "menu.start")
+                || matchesText(text, locale, "menu.language");
+    }
+
     public boolean isYes(String text, Locale locale) {
         return matchesText(text, locale, "system.yes");
     }

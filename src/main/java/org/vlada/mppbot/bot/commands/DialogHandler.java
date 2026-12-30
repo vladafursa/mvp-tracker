@@ -34,6 +34,11 @@ public class DialogHandler {
         String text = update.getMessage().getText();
         Long chatId = state.getChatId();
 
+        if (matcher.isMenuButton(text, locale)) {
+            messageSender.sendLocalised(chatId, "dialogue.finish_first", locale);
+            return;
+        }
+
         DialogState dialogState;
         try {
             dialogState = DialogState.valueOf(state.getState());
