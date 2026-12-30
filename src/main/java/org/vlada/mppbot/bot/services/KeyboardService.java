@@ -1,8 +1,11 @@
 package org.vlada.mppbot.bot.services;
 
 import org.springframework.stereotype.Service;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboard;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboardMarkup;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardRow;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.KeyboardRow;
 
 import java.util.ArrayList;
@@ -11,6 +14,8 @@ import java.util.Locale;
 
 @Service
 public class KeyboardService {
+    public static final String LANG_RU = "lang_ru";
+    public static final String LANG_EN = "lang_en";
 
     private final LocalisationService localisationService;
 
@@ -48,4 +53,21 @@ public class KeyboardService {
         markup.setOneTimeKeyboard(false);
         return markup;
     }
+
+    public ReplyKeyboard languageInline(Locale locale) {
+        List<InlineKeyboardRow> rows = new ArrayList<>();
+        rows.add(new InlineKeyboardRow(InlineKeyboardButton.builder()
+                .text(localisationService.getLocalisedMessage( "language.ru", locale))
+                .callbackData(LANG_RU)
+                .build()));
+        rows.add(new InlineKeyboardRow(InlineKeyboardButton.builder()
+                .text(localisationService.getLocalisedMessage( "language.en", locale))
+                .callbackData(LANG_EN)
+                .build()));
+        return InlineKeyboardMarkup
+                .builder()
+                .keyboard(rows)
+                .build();
+    }
+
 }
