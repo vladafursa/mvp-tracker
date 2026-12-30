@@ -9,17 +9,18 @@ import org.telegram.telegrambots.longpolling.starter.SpringLongPollingBot;
 import org.telegram.telegrambots.longpolling.util.LongPollingSingleThreadUpdateConsumer;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.vlada.mppbot.bot.commands.CommandHandler;
+import org.vlada.mppbot.bot.commands.UpdateRouter;
 
 @Component
 public class MainBot implements SpringLongPollingBot, LongPollingSingleThreadUpdateConsumer {
 
 
-    private final CommandHandler commandHandler;
+    private final UpdateRouter updateRouter;
     @Value("${bot.token}")
     private String botToken;
 
-    public MainBot(CommandHandler commandHandler) {
-        this.commandHandler = commandHandler;
+    public MainBot(UpdateRouter updateRouter) {
+        this.updateRouter = updateRouter;
     }
 
     @Override
@@ -34,8 +35,7 @@ public class MainBot implements SpringLongPollingBot, LongPollingSingleThreadUpd
 
     @Override
     public void consume(Update update) {
-        commandHandler.handle(update);
-
+        updateRouter.route(update);
     }
 
     @AfterBotRegistration
