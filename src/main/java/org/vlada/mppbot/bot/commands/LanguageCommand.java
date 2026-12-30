@@ -2,8 +2,8 @@ package org.vlada.mppbot.bot.commands;
 
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.Update;
+import org.vlada.mppbot.bot.services.CommandMatcher;
 import org.vlada.mppbot.bot.services.KeyboardService;
-import org.vlada.mppbot.bot.services.LocalisationService;
 import org.vlada.mppbot.bot.services.MessageSender;
 
 import java.util.Locale;
@@ -11,37 +11,28 @@ import java.util.Locale;
 @Component
 public class LanguageCommand implements Command {
 
-    private final LocalisationService localisationService;
     private final MessageSender messageSender;
     private final KeyboardService keyboardService;
+    private final CommandMatcher matcher;
 
-    public LanguageCommand(LocalisationService localisationService, MessageSender messageSender, KeyboardService keyboardService){
-        this.localisationService = localisationService;
+    public LanguageCommand(MessageSender messageSender, KeyboardService keyboardService, CommandMatcher matcher){
         this.messageSender = messageSender;
         this.keyboardService = keyboardService;
+        this.matcher = matcher;
     }
 
 
     @Override
     public boolean canHandle(Update update, Locale locale) {
-        if(!update.hasMessage() || !update.getMessage().hasText()){
-            return false;
-        }
-
-        String localisedMessage = localisationService.getLocalisedMessage(
-                "menu.language",
-                locale
-        );
-        return update.getMessage().getText().equals(localisedMessage);
+        return matcher.matchesMenuText(update, locale, "menu.language");
     }
 
     @Override
     public void handle(Update update, Locale locale) {
-        if (update.hasMessage() && update.getMessage().hasText()) {
+        if (!matcher.isTextMessage(update)) return;
 
-            long chatId = update.getMessage().getChatId();
-            messageSender.sendLocalised(chatId, "language.select", keyboardService.languageInline(locale), locale);
-        }
+        long chatId = update.getMessage().getChatId();
+        messageSender.sendLocalised(chatId, "language.select", keyboardService.languageInline(locale), locale);
     }
 
 
