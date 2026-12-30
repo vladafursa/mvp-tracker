@@ -1,4 +1,11 @@
 package org.vlada.mppbot.bot.utils;
 
-public class General {
+public final class General {
+    public static Integer parseInt(String text) {
+        try {
+            return Integer.parseInt(text.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
 }
