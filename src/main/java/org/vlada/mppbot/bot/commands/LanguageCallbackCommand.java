@@ -36,15 +36,15 @@ public class LanguageCallbackCommand implements Command {
             return false;
         }
         String callbackData = update.getCallbackQuery().getData();
-        return callbackData.equals(LanguageCommand.LANG_RU)
-                || callbackData.equals(LanguageCommand.LANG_EN);
+        return callbackData.equals(KeyboardService.LANG_RU)
+                || callbackData.equals(KeyboardService.LANG_EN);
     }
 
     @Override
     public void handle(Update update, Locale locale) {
         Long chatId = update.getCallbackQuery().getMessage().getChatId();
         String callbackData = update.getCallbackQuery().getData();
-        if (callbackData.equals(LanguageCommand.LANG_RU)) {
+        if (callbackData.equals(KeyboardService.LANG_RU)) {
             userSessionService.setLocale(chatId, "ru");
             Locale newLocale = Locale.forLanguageTag("ru");
             String switched = localisationService.getLocalisedMessage("language.switched", newLocale);
@@ -55,7 +55,7 @@ public class LanguageCallbackCommand implements Command {
                     .build();
             eventPublisher.publishEvent(new MessageEvent(this, message));
         }
-        else if (callbackData.equals(LanguageCommand.LANG_EN)) {
+        else if (callbackData.equals(KeyboardService.LANG_EN)) {
             userSessionService.setLocale(chatId, "en");
             Locale newLocale = Locale.forLanguageTag("en");
             String switched = localisationService.getLocalisedMessage("language.switched", newLocale);
