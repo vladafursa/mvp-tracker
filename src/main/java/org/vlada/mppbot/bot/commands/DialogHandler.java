@@ -1,42 +1,33 @@
 package org.vlada.mppbot.bot.commands;
 
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
-import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
-import org.vlada.mppbot.bot.events.MessageEvent;
 import org.vlada.mppbot.bot.model.ChatState;
 import org.vlada.mppbot.bot.model.PainEntry;
 import org.telegram.telegrambots.meta.api.objects.Update;
-import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboardMarkup;
-import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.KeyboardRow;
-import org.vlada.mppbot.bot.services.ChatSessionService;
-import org.vlada.mppbot.bot.services.KeyboardService;
-import org.vlada.mppbot.bot.services.LocalisationService;
-import org.vlada.mppbot.bot.services.PainService;
+import org.vlada.mppbot.bot.services.*;
 import org.vlada.mppbot.bot.utils.EntriesFormatter;
 import org.vlada.mppbot.bot.utils.General;
 
-import java.util.List;
 import java.util.Locale;
 
 @Service
 public class DialogHandler {
 
     private final ChatSessionService chatSessionService;
-    private final ApplicationEventPublisher eventPublisher;
     private final LocalisationService localisationService;
     private final EntriesFormatter entriesFormatter;
     private final PainService painService;
     private final KeyboardService keyboardService;
+    private final MessageSender messageSender;
 
     public DialogHandler(ChatSessionService chatSessionService,
-                         ApplicationEventPublisher eventPublisher, LocalisationService localisationService, EntriesFormatter entriesFormatter, PainService painService, KeyboardService keyboardService) {
+                         LocalisationService localisationService, EntriesFormatter entriesFormatter, PainService painService, KeyboardService keyboardService, MessageSender messageSender) {
         this.chatSessionService = chatSessionService;
-        this.eventPublisher = eventPublisher;
         this.localisationService = localisationService;
         this.entriesFormatter = entriesFormatter;
         this.painService = painService;
         this.keyboardService = keyboardService;
+        this.messageSender = messageSender;
     }
 
     public void handle(Update update, ChatState state, Locale locale) {
@@ -48,7 +39,7 @@ public class DialogHandler {
             dialogState = DialogState.valueOf(state.getState());
         } catch (NullPointerException | IllegalArgumentException e) {
             chatSessionService.reset(state);
-            send(chatId, "Something went wrong. Start over: /make_entry");
+            messageSender.send(chatId, "Something went wrong. Start over: /make_entry");
             return;
         }
 
@@ -128,12 +119,7 @@ public class DialogHandler {
                 + "\n\n"
                 + localisationService.getLocalisedMessage("dialogue.confirm_save", locale);
 
-        SendMessage msg = SendMessage.builder()
-                .chatId(chatId)
-                .text(summary)
-                .replyMarkup(keyboardService.yesNoKeyboard(locale))
-                .build();
-        eventPublisher.publishEvent(new MessageEvent(this, msg));
+        messageSender.send(chatId, summary, keyboardService.yesNoKeyboard(locale));
     }
 
     private boolean isYes(String text, Locale locale) {
@@ -145,14 +131,6 @@ public class DialogHandler {
     }
 
     private void sendLocalised(Long chatId, String key, Locale locale) {
-        send(chatId, localisationService.getLocalisedMessage(key, locale));
-    }
-
-    private void send(Long chatId, String text) {
-        SendMessage msg = SendMessage.builder()
-                .chatId(chatId)
-                .text(text)
-                .build();
-        eventPublisher.publishEvent(new MessageEvent(this, msg));
+        messageSender.send(chatId, localisationService.getLocalisedMessage(key, locale));
     }
 }

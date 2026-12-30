@@ -12,9 +12,15 @@ import java.util.Locale;
 public class MessageSender {
 
     private final ApplicationEventPublisher eventPublisher;
+    private final LocalisationService localisationService;
 
-    public MessageSender(ApplicationEventPublisher eventPublisher) {
+    public MessageSender(ApplicationEventPublisher eventPublisher, LocalisationService localisationService) {
         this.eventPublisher = eventPublisher;
+        this.localisationService = localisationService;
+    }
+
+    public void sendLocalised(Long chatId, String key, Locale locale) {
+        send(chatId, localisationService.getLocalisedMessage(key, locale));
     }
 
     public void send(Long chatId, String text) {
