@@ -14,20 +14,20 @@ import java.util.Locale;
 public class DialogHandler {
 
     private final ChatSessionService chatSessionService;
-    private final LocalisationService localisationService;
     private final EntriesFormatter entriesFormatter;
     private final PainService painService;
     private final KeyboardService keyboardService;
     private final MessageSender messageSender;
+    private final CommandMatcher matcher;
 
     public DialogHandler(ChatSessionService chatSessionService,
-                         LocalisationService localisationService, EntriesFormatter entriesFormatter, PainService painService, KeyboardService keyboardService, MessageSender messageSender) {
+                         EntriesFormatter entriesFormatter, PainService painService, KeyboardService keyboardService, MessageSender messageSender, CommandMatcher matcher) {
         this.chatSessionService = chatSessionService;
-        this.localisationService = localisationService;
         this.entriesFormatter = entriesFormatter;
         this.painService = painService;
         this.keyboardService = keyboardService;
         this.messageSender = messageSender;
+        this.matcher = matcher;
     }
 
     public void handle(Update update, ChatState state, Locale locale) {
@@ -66,13 +66,13 @@ public class DialogHandler {
                 advance(state, DialogState.AWAITING_NOTES, "dialogue.notes", locale);
             }
             case AWAITING_NOTES -> {
-                state.setDraftNotes(isNo(text, locale) ? null : text);
+                state.setDraftNotes(matcher.isNo(text, locale) ? null : text);
                 state.setState(DialogState.AWAITING_CONFIRM.name());
                 chatSessionService.save(state);
                 sendConfirm(chatId, state, locale);
             }
             case AWAITING_CONFIRM -> {
-                if (isYes(text, locale)) {
+                if (matcher.isYes(text, locale)) {
                     saveEntry(state);
                     chatSessionService.reset(state);
                     messageSender.sendLocalised(chatId, "dialogue.saved", locale);
@@ -116,13 +116,5 @@ public class DialogHandler {
         String summary = entriesFormatter.formatConfirm(draft, locale);
 
         messageSender.send(chatId, summary, keyboardService.yesNoKeyboard(locale));
-    }
-
-    private boolean isYes(String text, Locale locale) {
-        return text.equalsIgnoreCase(localisationService.getLocalisedMessage("system.yes", locale));
-    }
-
-    private boolean isNo(String text, Locale locale) {
-        return text.equalsIgnoreCase(localisationService.getLocalisedMessage("system.no", locale));
     }
 }

@@ -24,6 +24,19 @@ public class CommandMatcher {
         return update.getMessage().getText().equals(localised);
     }
 
+    public boolean matchesText(String text, Locale locale, String key) {
+        return text != null
+                && text.equalsIgnoreCase(localisationService.getLocalisedMessage(key, locale));
+    }
+
+    public boolean isYes(String text, Locale locale) {
+        return matchesText(text, locale, "system.yes");
+    }
+
+    public boolean isNo(String text, Locale locale) {
+        return matchesText(text, locale, "system.no");
+    }
+
     public boolean matchesCallback(Update update, String... data) {
         if (!update.hasCallbackQuery()) {
             return false;
