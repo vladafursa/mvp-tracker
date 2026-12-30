@@ -4,13 +4,19 @@ import org.springframework.stereotype.Component;
 import org.vlada.mppbot.bot.model.PainEntry;
 import org.vlada.mppbot.bot.services.LocalisationService;
 
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.LinkedHashMap;
 
 @Component
 public class EntriesFormatter {
     private static final DateTimeFormatter hourFormatter = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter dayFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
     private final LocalisationService localisationService;
 
     public EntriesFormatter(LocalisationService localisationService) {
@@ -61,16 +67,27 @@ public class EntriesFormatter {
             return localisationService.getLocalisedMessage("entries.empty", locale);
         }
 
+        Map<LocalDate, List<PainEntry>> byDay = new LinkedHashMap<>();
+        for (PainEntry entry : entries) {
+            LocalDate day = entry.getCreatedAt() != null
+                    ? entry.getCreatedAt().toLocalDate()
+                    : null;
+            byDay.computeIfAbsent(day, k -> new ArrayList<>()).add(entry);
+        }
+
         StringBuilder sb = new StringBuilder();
         sb.append(localisationService.getLocalisedMessage("entries.header", locale)
                         .replace("{count}", String.valueOf(entries.size())))
                 .append("\n\n");
 
         int i = 1;
-        for (PainEntry e : entries) {
-            sb.append(i++).append(". ")
-                    .append(formatEntry(e, locale))
-                    .append("\n\n");
+        for (Map.Entry<LocalDate, List<PainEntry>> dayGroup : byDay.entrySet()) {
+            LocalDate day = dayGroup.getKey();
+            sb.append(day != null ? day.format(dayFormatter) : "—").append("\n");
+
+            for (PainEntry e : dayGroup.getValue()) {
+                sb.append(formatEntry(e, locale)).append("\n\n");
+            }
         }
         return sb.toString();
     }
