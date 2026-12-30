@@ -48,6 +48,14 @@ public class EntriesFormatter {
         return sb.toString();
     }
 
+    public String formatConfirm(PainEntry draft, Locale locale) {
+        return localisationService.getLocalisedMessage("dialogue.confirm_header", locale)
+                + "\n"
+                + formatEntry(draft, locale)
+                + "\n\n"
+                + localisationService.getLocalisedMessage("dialogue.confirm_save", locale);
+    }
+
     public String formatAll(List<PainEntry> entries, Locale locale) {
         if (entries.isEmpty()) {
             return localisationService.getLocalisedMessage("entries.empty", locale);
