@@ -10,6 +10,7 @@ import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.KeyboardRow;
 import org.vlada.mppbot.bot.services.ChatSessionService;
+import org.vlada.mppbot.bot.services.KeyboardService;
 import org.vlada.mppbot.bot.services.LocalisationService;
 import org.vlada.mppbot.bot.services.PainService;
 import org.vlada.mppbot.bot.utils.EntriesFormatter;
@@ -26,14 +27,16 @@ public class DialogHandler {
     private final LocalisationService localisationService;
     private final EntriesFormatter entriesFormatter;
     private final PainService painService;
+    private final KeyboardService keyboardService;
 
     public DialogHandler(ChatSessionService chatSessionService,
-                         ApplicationEventPublisher eventPublisher, LocalisationService localisationService, EntriesFormatter entriesFormatter, PainService painService) {
+                         ApplicationEventPublisher eventPublisher, LocalisationService localisationService, EntriesFormatter entriesFormatter, PainService painService, KeyboardService keyboardService) {
         this.chatSessionService = chatSessionService;
         this.eventPublisher = eventPublisher;
         this.localisationService = localisationService;
         this.entriesFormatter = entriesFormatter;
         this.painService = painService;
+        this.keyboardService = keyboardService;
     }
 
     public void handle(Update update, ChatState state, Locale locale) {
@@ -128,21 +131,9 @@ public class DialogHandler {
         SendMessage msg = SendMessage.builder()
                 .chatId(chatId)
                 .text(summary)
-                .replyMarkup(yesNoKeyboard(locale))
+                .replyMarkup(keyboardService.yesNoKeyboard(locale))
                 .build();
         eventPublisher.publishEvent(new MessageEvent(this, msg));
-    }
-
-    private ReplyKeyboardMarkup yesNoKeyboard(Locale locale) {
-        KeyboardRow row1 = new KeyboardRow();
-        row1.add(localisationService.getLocalisedMessage("system.yes", locale));
-        KeyboardRow row2 = new KeyboardRow();
-        row2.add(localisationService.getLocalisedMessage("system.no", locale));
-
-        ReplyKeyboardMarkup markup = new ReplyKeyboardMarkup(List.of(row1, row2));
-        markup.setResizeKeyboard(true);
-        markup.setOneTimeKeyboard(false);
-        return markup;
     }
 
     private boolean isYes(String text, Locale locale) {

@@ -36,4 +36,16 @@ public class KeyboardService {
 
         return keyboardMarkup;
     }
+
+    public ReplyKeyboardMarkup yesNoKeyboard(Locale locale) {
+        KeyboardRow row1 = new KeyboardRow();
+        row1.add(localisationService.getLocalisedMessage("system.yes", locale));
+        KeyboardRow row2 = new KeyboardRow();
+        row2.add(localisationService.getLocalisedMessage("system.no", locale));
+
+        ReplyKeyboardMarkup markup = new ReplyKeyboardMarkup(List.of(row1, row2));
+        markup.setResizeKeyboard(true);
+        markup.setOneTimeKeyboard(false);
+        return markup;
+    }
 }
