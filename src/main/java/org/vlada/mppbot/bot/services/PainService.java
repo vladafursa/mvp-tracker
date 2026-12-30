@@ -4,6 +4,8 @@ import org.springframework.stereotype.Service;
 import org.vlada.mppbot.bot.model.PainEntry;
 import org.vlada.mppbot.bot.model.repo.PainEntryRepository;
 
+import java.time.LocalDateTime;
+
 @Service
 public class PainService {
     private final PainEntryRepository painEntryRepository;
@@ -13,6 +15,9 @@ public class PainService {
     }
 
     public PainEntry save(PainEntry painEntry) {
+        if (painEntry.getCreatedAt() == null) {
+            painEntry.setCreatedAt(LocalDateTime.now());
+        }
         return painEntryRepository.save(painEntry);
     }
 
@@ -29,6 +34,7 @@ public class PainService {
         entry.setIntensity(intensity);
         entry.setApproxTime(approxTime);
         entry.setNotes(notes);
+        entry.setCreatedAt(LocalDateTime.now());
         return painEntryRepository.save(entry);
     }
 
