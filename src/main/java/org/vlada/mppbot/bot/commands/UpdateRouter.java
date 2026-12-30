@@ -2,13 +2,11 @@ package org.vlada.mppbot.bot.commands;
 
 import org.springframework.stereotype.Service;
 import org.vlada.mppbot.bot.model.ChatState;
-import org.vlada.mppbot.bot.model.repo.ChatStateRepository;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.vlada.mppbot.bot.services.ChatSessionService;
 import org.vlada.mppbot.bot.services.UserSessionService;
 
 import java.util.Locale;
-import java.util.Optional;
 
 @Service
 public class UpdateRouter {
