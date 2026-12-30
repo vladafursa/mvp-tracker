@@ -1,27 +1,25 @@
 package org.vlada.mppbot.bot.commands;
 
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
-import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.Update;
-import org.vlada.mppbot.bot.events.MessageEvent;
 import org.vlada.mppbot.bot.model.ChatState;
 import org.vlada.mppbot.bot.services.ChatSessionService;
 import org.vlada.mppbot.bot.services.LocalisationService;
+import org.vlada.mppbot.bot.services.MessageSender;
 
 import java.util.Locale;
 
 @Component
 public class MakeEntryCommand implements Command{
 
-    private final ApplicationEventPublisher eventPublisher;
     private final ChatSessionService chatSessionService;
     private final LocalisationService localisationService;
+    private final MessageSender messageSender;
 
-    public MakeEntryCommand(ApplicationEventPublisher eventPublisher, ChatSessionService chatSessionService, LocalisationService localisationService) {
-        this.eventPublisher = eventPublisher;
+    public MakeEntryCommand(ChatSessionService chatSessionService, LocalisationService localisationService, MessageSender messageSender) {
         this.chatSessionService = chatSessionService;
         this.localisationService = localisationService;
+        this.messageSender = messageSender;
     }
 
     @Override
@@ -47,16 +45,7 @@ public class MakeEntryCommand implements Command{
             ChatState state = chatSessionService.getOrCreate(chatId);
 
             chatSessionService.startEntryDialog(state);
-            String localisedMessage = localisationService.getLocalisedMessage(
-                    "dialogue.what",
-                    locale
-            );
-
-            SendMessage message = SendMessage.builder()
-                    .chatId(chatId)
-                    .text(localisedMessage)
-                    .build();
-            eventPublisher.publishEvent(new MessageEvent(this, message));
+            messageSender.sendLocalised(chatId, "dialogue.what", locale);
         }
     }
 
