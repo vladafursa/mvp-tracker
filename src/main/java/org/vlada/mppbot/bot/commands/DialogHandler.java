@@ -75,15 +75,15 @@ public class DialogHandler {
                 if (matcher.isYes(text, locale)) {
                     saveEntry(state);
                     chatSessionService.reset(state);
-                    messageSender.sendLocalised(chatId, "dialogue.saved", locale);
+                    messageSender.sendLocalised(chatId, "dialogue.saved", keyboardService.mainMenu(locale), locale);
                 } else {
                     chatSessionService.reset(state);
-                    messageSender.sendLocalised(chatId, "dialogue.cancelled", locale);
+                    messageSender.sendLocalised(chatId, "dialogue.cancelled", keyboardService.mainMenu(locale), locale);
                 }
             }
             default -> {
                 chatSessionService.reset(state);
-                messageSender.sendLocalised(chatId, "dialogue.failure", locale);
+                messageSender.sendLocalised(chatId, "dialogue.failure", keyboardService.mainMenu(locale), locale);
             }
         }
     }
